@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Portal de devoluciones</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabecera carbón con filete rojo, pestañas, formulario en tarjetas apiladas, historial en tabla ancha con scroll propio */
+:root{
+  --bg:#EEF0F1; --card:#FFFFFF; --ink:#20282C; --ink2:#5A656B; --line:#D5DADD;
+  --brand:#B31A23; --brand-d:#8E141B; --head:#20282C; --head-ink:#FFFFFF; --soft:#F4F6F7; --ok:#2E7D32; --warn:#E65100;
+  --f-display:Archivo,Inter,system-ui,sans-serif; --f-body:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191B;--card:#1D2427;--ink:#EEF0F1;--ink2:#9AA5AB;--line:#344045;--brand:#E0424B;--brand-d:#C0343C;--head:#0F1415;--soft:#242D31;--ok:#66BB6A;--warn:#FF9A4D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14191B;--card:#1D2427;--ink:#EEF0F1;--ink2:#9AA5AB;--line:#344045;--brand:#E0424B;--brand-d:#C0343C;--head:#0F1415;--soft:#242D31;--ok:#66BB6A;--warn:#FF9A4D;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+header{background:var(--head);color:var(--head-ink);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding:26px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));border-bottom:6px solid var(--brand);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+header .in{max-width:640px;margin:0 auto}
+.wrap.wide,header .in.wide{max-width:1600px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D5DADD}
+.eyebrow i{display:block;width:22px;height:3px;background:var(--brand)}
+.logo{display:block;height:30px;width:auto;margin:0 0 16px}
+h1{font:800 28px/1.15 var(--f-display);margin:0 0 12px;text-wrap:balance}
+header p{margin:0;color:#B9C1C5}
+.tabs{display:flex;gap:8px;justify-content:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:14px 0;margin:6px 0 10px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.tab{font:600 14px var(--f-body);padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:8px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+.card h2{font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+label,.lbl{font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:.03em}
+input,textarea,.sel{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%;min-width:0}
+input:focus,textarea:focus,.sel:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+input[readonly]{background:var(--soft);font-weight:600}
+textarea{min-height:84px;resize:vertical}
+.err{color:var(--brand);font-size:12px;min-height:16px}
+.ok{color:var(--ok);font-size:12px}
+button{font:inherit;cursor:pointer}
+.btn{font-weight:600;border-radius:8px;padding:10px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.p:hover{background:var(--brand-d)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.prod{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);margin-bottom:10px}
+.prod>.btn{grid-column:1/-1;justify-self:end}
+@media(max-width:420px){.prod{grid-template-columns:1fr}}
+.total{display:flex;justify-content:flex-end;gap:14px;align-items:baseline;font-family:var(--f-display);font-weight:700}
+.total b{font-size:22px;font-variant-numeric:tabular-nums}
+.sel{display:flex;justify-content:space-between;align-items:center;text-align:left;cursor:pointer}
+.panel{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:176px;overflow-y:auto}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;height:44px;padding:0 8px 0 12px;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt button{border:0;background:none;padding:6px;border-radius:6px}
+.opt button:hover{background:var(--soft)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:1100px;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--head);color:#fff;font:700 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:10px 10px;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right}
+tr.g td{background:var(--soft)}
+.empty{padding:36px 20px;text-align:center;color:var(--ink2)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal .box{background:var(--card);border-radius:12px;padding:22px;max-width:400px;width:100%;border-top:5px solid var(--brand)}
+.modal p{margin:0 0 18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));background:var(--head);color:#fff;padding:11px 18px;border-radius:8px;z-index:200;max-width:92vw;border-left:5px solid var(--brand)}
+.idtag{font:700 13px var(--f-display);color:var(--brand)}
+</style>
+
+</head><body>
+<header><div class="in">
+  <img class="logo" alt="StarClutch" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDEwIDIzNSI+PHBhdGggZmlsbD0iI0IzMUEyMyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNIDExNy4wMDAsMC4wMDAgTCAxMTcuMDAwLDAuMDAwIEwgMTQ2LjAwMCw4Ny4wMDAgTCAyMzQuMDAwLDg3LjAwMCBMIDIzNC4wMDAsOTQuMDAwIEwgMTQyLjAwMCw5NC4wMDAgTCAxMTguMDAwLDIwLjAwMCBMIDExNi4wMDAsMjEuMDAwIEwgOTIuMDAwLDk0LjAwMCBMIDAuMDAwLDk0LjAwMCBMIDEuMDAwLDg3LjAwMCBMIDg4LjAwMCw4Ny4wMDAgWiBNIDExNy4wMDAsMzkuMDAwIEwgMTE3LjAwMCwzOS4wMDAgTCAxMzguMDAwLDEwMS4wMDAgTCAyMzQuMDAwLDEwMS4wMDAgTCAyMzQuMDAwLDEwNy4wMDAgTCAxMzQuMDAwLDEwNy4wMDAgTCAxMTguMDAwLDU4LjAwMCBMIDExNi4wMDAsNTkuMDAwIEwgMTAxLjAwMCwxMDcuMDAwIEwgMC4wMDAsMTA3LjAwMCBMIDAuMDAwLDEwMS4wMDAgTCA5Ni4wMDAsMTAxLjAwMCBaIE0gNzYuMDAwLDEyOC4wMDAgTCA3Ni4wMDAsMTI4LjAwMCBMIDg4LjAwMCwxMzUuMDAwIEwgOTAuMDAwLDEzNy4wMDAgTCA5MC4wMDAsMTQxLjAwMCBMIDczLjAwMCwxOTAuMDAwIEwgMTE2LjAwMCwxNTguMDAwIEwgMTE5LjAwMCwxNTguMDAwIEwgMTYxLjAwMCwxOTAuMDAwIEwgMTQ0LjAwMCwxMzkuMDAwIEwgMTQ1LjAwMCwxMzYuMDAwIEwgMTU4LjAwMCwxMjguMDAwIEwgMTkzLjAwMCwyMzQuMDAwIEwgMTIwLjAwMCwxNzkuMDAwIEwgMTE2LjAwMCwxNzguMDAwIEwgNDEuMDAwLDIzNS4wMDAgWiI+PC9wYXRoPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTSAyNzcuMTM1LDk1LjAzMSBMIDI3Ny4xMzUsOTUuMDMxIFEgMjgxLjAwMCw5NC4wMDAgMjg1LjAwMCw5NC4wMDAgTCAzMjkuMDAwLDk0LjAwMCBRIDMzMy4wMDAsOTQuMDAwIDMzNi45MzUsOTQuNzE2IEwgMzQwLjA2NSw5NS4yODQgUSAzNDQuMDAwLDk2LjAwMCAzNDcuMzI4LDk4LjIxOSBMIDM1Mi42NzIsMTAxLjc4MSBRIDM1Ni4wMDAsMTA0LjAwMCAzNTcuOTQzLDEwNy40OTcgTCAzNTkuMDU3LDEwOS41MDMgUSAzNjEuMDAwLDExMy4wMDAgMzYxLjAwMCwxMTcuMDAwIEwgMzYxLjAwMCwxMjIuMDAwIEwgMzQyLjAwMCwxMjIuMDAwIFEgMzM4LjAwMCwxMjIuMDAwIDMzNS42NzUsMTE4Ljc0NSBMIDMzNS4zMjUsMTE4LjI1NSBRIDMzMy4wMDAsMTE1LjAwMCAzMjkuMjA1LDExMy43MzUgTCAzMjcuNzk1LDExMy4yNjUgUSAzMjQuMDAwLDExMi4wMDAgMzIwLjAwMCwxMTIuMDAwIEwgMjk0Ljk1OCwxMTIuMDAwIFEgMjkxLjAwMCwxMTIuMDAwIDI4Ny4xNjAsMTEyLjk2MCBMIDI4Ni44NDAsMTEzLjA0MCBRIDI4My4wMDAsMTE0LjAwMCAyODAuNDI0LDExNy4wMDUgTCAyNzguNTYyLDExOS4xNzggUSAyNzcuMDAwLDEyMS4wMDAgMjc3LjAwMCwxMjMuNDAwIEwgMjc3LjAwMCwxMjMuNjAwIFEgMjc3LjAwMCwxMjYuMDAwIDI3OC44MDYsMTI3LjU4MCBMIDI4MS45OTAsMTMwLjM2NiBRIDI4NS4wMDAsMTMzLjAwMCAyODguOTk5LDEzMy4wNzMgTCAzMzYuMDAxLDEzMy45MjcgUSAzNDAuMDAwLDEzNC4wMDAgMzQzLjYzMiwxMzUuNjc2IEwgMzQ5LjM2OCwxMzguMzI0IFEgMzUzLjAwMCwxNDAuMDAwIDM1NS4yMTksMTQzLjMyOCBMIDM1OC43ODEsMTQ4LjY3MiBRIDM2MS4wMDAsMTUyLjAwMCAzNjEuMjY2LDE1NS45OTEgTCAzNjEuNzM0LDE2My4wMDkgUSAzNjIuMDAwLDE2Ny4wMDAgMzYwLjczNSwxNzAuNzk1IEwgMzYwLjI2NSwxNzIuMjA1IFEgMzU5LjAwMCwxNzYuMDAwIDM1Ni4zMjQsMTc4Ljk3MyBMIDM1Mi42NzYsMTgzLjAyNyBRIDM1MC4wMDAsMTg2LjAwMCAzNDYuMzQ1LDE4Ny42MjUgTCAzNDQuNjU1LDE4OC4zNzUgUSAzNDEuMDAwLDE5MC4wMDAgMzM3LjA0NywxOTAuNjA4IEwgMzMxLjk1MywxOTEuMzkyIFEgMzI4LjAwMCwxOTIuMDAwIDMyNC4wMDAsMTkyLjAwMCBMIDI4Ni4wMDAsMTkyLjAwMCBRIDI4Mi4wMDAsMTkyLjAwMCAyNzguMTU0LDE5MC45MDEgTCAyNzEuODQ2LDE4OS4wOTkgUSAyNjguMDAwLDE4OC4wMDAgMjY0LjY3MiwxODUuNzgxIEwgMjYyLjMyOCwxODQuMjE5IFEgMjU5LjAwMCwxODIuMDAwIDI1Ny4yMTEsMTc4LjQyMiBMIDI1NC41MTgsMTczLjAzNiBRIDI1My4wMDAsMTcwLjAwMCAyNTMuNDgwLDE2Ni42NDAgTCAyNTQuMDAwLDE2My4wMDAgTCAyNzMuMjAxLDE2My4wMDAgUSAyNzYuMDAwLDE2My4wMDAgMjc3LjQ0MCwxNjUuNDAwIEwgMjc3LjU2MCwxNjUuNjAwIFEgMjc5LjAwMCwxNjguMDAwIDI4MS41MDMsMTY5LjI1MiBMIDI4NS40MjIsMTcxLjIxMSBRIDI4OS4wMDAsMTczLjAwMCAyOTMuMDAwLDE3My4wMDAgTCAzMjEuMDAwLDE3My4wMDAgUSAzMjUuMDAwLDE3My4wMDAgMzI4Ljc0NSwxNzEuNTk2IEwgMzMwLjEyMiwxNzEuMDc5IFEgMzMzLjAwMCwxNzAuMDAwIDMzNC45MjAsMTY3LjYwMCBMIDMzNS4wODAsMTY3LjQwMCBRIDMzNy4wMDAsMTY1LjAwMCAzMzYuNjE5LDE2MS45NTAgTCAzMzYuNDgwLDE2MC44NDAgUSAzMzYuMDAwLDE1Ny4wMDAgMzMyLjg1MSwxNTQuNzUxIEwgMzMyLjI1NSwxNTQuMzI1IFEgMzI5LjAwMCwxNTIuMDAwIDMyNS4wMDAsMTUyLjAwMCBMIDI4Mi4wMDAsMTUyLjAwMCBRIDI3OC4wMDAsMTUyLjAwMCAyNzQuMTQxLDE1MC45NDggTCAyNzAuODU5LDE1MC4wNTIgUSAyNjcuMDAwLDE0OS4wMDAgMjYzLjgwMCwxNDYuNjAwIEwgMjYyLjIwMCwxNDUuNDAwIFEgMjU5LjAwMCwxNDMuMDAwIDI1Ny4yMTEsMTM5LjQyMiBMIDI1NC43ODksMTM0LjU3OCBRIDI1My4wMDAsMTMxLjAwMCAyNTMuMDAwLDEyNy4wMDAgTCAyNTMuMDAwLDExNi41ODUgUSAyNTMuMDAwLDExNC4wMDAgMjUzLjk2MCwxMTEuNjAwIEwgMjU0LjA0MCwxMTEuNDAwIFEgMjU1LjAwMCwxMDkuMDAwIDI1Ni44MjgsMTA3LjE3MiBMIDI2My4xNzIsMTAwLjgyOCBRIDI2Ni4wMDAsOTguMDAwIDI2OS44NjUsOTYuOTY5IFogTSAzNzAuMDAwLDk0LjAwMCBMIDM3MC4wMDAsOTQuMDAwIEwgNDc5LjAwMCw5NS4wMDAgTCA0NzguMDAwLDExOC4wMDAgTCA0MzYuMDAwLDExOS4wMDAgTCA0MzUuMDAwLDE5Mi4wMDAgTCA0MTMuMDAwLDE5Mi4wMDAgTCA0MTMuMDAwLDEyMS4zNTggUSA0MTMuMDAwLDEyMC4wMDAgNDEyLjA0MCwxMTkuMDQwIEwgNDExLjk2MCwxMTguOTYwIFEgNDExLjAwMCwxMTguMDAwIDQwOS42NDIsMTE4LjAwMCBMIDM3MC4wMDAsMTE4LjAwMCBaIE0gNTA1LjA4MCw5NS45MjAgTCA1MDUuMDgwLDk1LjkyMCBRIDUwNy4wMDAsOTQuMDAwIDUwOS43MTUsOTQuMDAwIEwgNTM5LjYwMCw5NC4wMDAgUSA1NDIuMDAwLDk0LjAwMCA1NDMuOTIwLDk1LjQ0MCBMIDU0NC4wODAsOTUuNTYwIFEgNTQ2LjAwMCw5Ny4wMDAgNTQ3LjEwOSw5OS4xMjggTCA1OTUuMDAwLDE5MS4wMDAgTCA1NzIuMDAwLDE5MS4wMDAgUSA1NjguMDAwLDE5MS4wMDAgNTY2LjMwOCwxODcuMzc1IEwgNTYyLjE0OCwxNzguNDYxIFEgNTYxLjAwMCwxNzYuMDAwIDU1OS4wODAsMTc0LjA4MCBMIDU1OC45MjAsMTczLjkyMCBRIDU1Ny4wMDAsMTcyLjAwMCA1NTQuMjg1LDE3Mi4wMDAgTCA0OTYuMDAwLDE3Mi4wMDAgUSA0OTIuMDAwLDE3Mi4wMDAgNDkwLjEzNywxNzUuNTQwIEwgNDgzLjg2MywxODcuNDYwIFEgNDgyLjAwMCwxOTEuMDAwIDQ3OC4wMDAsMTkxLjAwMCBMIDQ1NS4wMDAsMTkxLjAwMCBMIDUwMS43NTUsMTAwLjQxMyBRIDUwMy4wMDAsOTguMDAwIDUwNC45MjAsOTYuMDgwIFogTSA2MDIuMDAwLDk0LjAwMCBMIDYwMi4wMDAsOTQuMDAwIEwgNjc2LjAwMCw5NC4wMDAgUSA2ODAuMDAwLDk0LjAwMCA2ODMuOTIyLDk0Ljc4NCBMIDY4Ni4wNzgsOTUuMjE2IFEgNjkwLjAwMCw5Ni4wMDAgNjkzLjQ5Nyw5Ny45NDMgTCA2OTUuNTAzLDk5LjA1NyBRIDY5OS4wMDAsMTAxLjAwMCA3MDEuMjE5LDEwNC4zMjggTCA3MDQuNzgxLDEwOS42NzIgUSA3MDcuMDAwLDExMy4wMDAgNzA4LjE3NiwxMTYuODIzIEwgNzA5LjgyNCwxMjIuMTc3IFEgNzExLjAwMCwxMjYuMDAwIDcxMC43NTAsMTI5Ljk5MiBMIDcxMC4yNTAsMTM4LjAwOCBRIDcxMC4wMDAsMTQyLjAwMCA3MDguMzI0LDE0NS42MzIgTCA3MDQuODA1LDE1My4yNTcgUSA3MDQuMDAwLDE1NS4wMDAgNzA0LjAwMCwxNTYuOTIwIEwgNzA0LjAwMCwxNTcuMDgwIFEgNzA0LjAwMCwxNTkuMDAwIDcwNS42NDYsMTU5Ljk4OCBMIDcwNi42MDAsMTYwLjU2MCBRIDcwOS4wMDAsMTYyLjAwMCA3MDkuNzY5LDE2NC42OTEgTCA3MTAuMDQwLDE2NS42NDAgUSA3MTEuMDAwLDE2OS4wMDAgNzExLjAwMCwxNzIuNDk0IEwgNzExLjAwMCwxOTEuMDAwIEwgNjg4LjAwMCwxOTIuMDAwIEwgNjg3LjA3MiwxNzIuNTE2IFEgNjg3LjAwMCwxNzEuMDAwIDY4Ni41MjAsMTY5LjU2MCBMIDY4Ni40ODAsMTY5LjQ0MCBRIDY4Ni4wMDAsMTY4LjAwMCA2ODQuNzM3LDE2Ny4xNTggTCA2ODIuODgwLDE2NS45MjAgUSA2ODAuMDAwLDE2NC4wMDAgNjc2LjUzOSwxNjQuMDAwIEwgNjI3LjM1OCwxNjQuMDAwIFEgNjI2LjAwMCwxNjQuMDAwIDYyNS4wNDAsMTY0Ljk2MCBMIDYyNC45NjAsMTY1LjA0MCBRIDYyNC4wMDAsMTY2LjAwMCA2MjQuMDAwLDE2Ny4zNTggTCA2MjQuMDAwLDE5Mi4wMDAgTCA2MDEuMDAwLDE5Mi4wMDAgWiBNIDg0NC4wMDAsOTQuMDAwIEwgODQ0LjAwMCw5NC4wMDAgTCA4NjMuNjQyLDk0LjAwMCBRIDg2NS4wMDAsOTQuMDAwIDg2NS45NjAsOTQuOTYwIEwgODY2LjA0MCw5NS4wNDAgUSA4NjcuMDAwLDk2LjAwMCA4NjcuMDAwLDk3LjM1OCBMIDg2Ny4wMDAsMTY3LjAwMCBMIDkzNy4wMDAsMTY4LjAwMCBMIDkzNy4wMDAsMTkyLjAwMCBMIDg0My4wMDAsMTkyLjAwMCBaIE0gOTQ4LjA0MCw5NS40NDAgTCA5NDguMDQwLDk1LjQ0MCBRIDk0OS4wMDAsOTQuMDAwIDk1MC43MjksOTQuMDc5IEwgOTcxLjAwMCw5NS4wMDAgTCA5NzEuMDAwLDE1Mi4wMDAgUSA5NzEuMDAwLDE1Ni4wMDAgOTczLjIxOSwxNTkuMzI4IEwgOTc0Ljc4MSwxNjEuNjcyIFEgOTc3LjAwMCwxNjUuMDAwIDk4MC43OTUsMTY2LjI2NSBMIDk4Mi4yMDUsMTY2LjczNSBRIDk4Ni4wMDAsMTY4LjAwMCA5OTAuMDAwLDE2OC4wMDAgTCAxMDE4LjU1MiwxNjguMDAwIFEgMTAyMS4wMDAsMTY4LjAwMCAxMDIzLjQwMCwxNjcuNTIwIEwgMTAyMy42MDAsMTY3LjQ4MCBRIDEwMjYuMDAwLDE2Ny4wMDAgMTAyNy45OTIsMTY1LjU3NyBMIDEwMzAuMDI1LDE2NC4xMjUgUSAxMDMzLjAwMCwxNjIuMDAwIDEwMzQuNDQwLDE1OC42NDAgTCAxMDM0LjU2MCwxNTguMzYwIFEgMTAzNi4wMDAsMTU1LjAwMCAxMDM2LjAwMCwxNTEuMzQ0IEwgMTAzNi4wMDAsOTUuMDAwIEwgMTA1OS4wMDAsOTQuMDAwIEwgMTA1OS45NDEsMTU4LjAwMCBRIDEwNjAuMDAwLDE2Mi4wMDAgMTA1OS4wMzAsMTY1Ljg4MSBMIDEwNTcuODM5LDE3MC42NDIgUSAxMDU3LjAwMCwxNzQuMDAwIDEwNTUuMDgwLDE3Ni44ODAgTCAxMDU0LjkyMCwxNzcuMTIwIFEgMTA1My4wMDAsMTgwLjAwMCAxMDUwLjM3MiwxODIuMjUzIEwgMTA0OS4wMzcsMTgzLjM5NyBRIDEwNDYuMDAwLDE4Ni4wMDAgMTA0Mi4yNTUsMTg3LjQwNCBMIDEwMzMuNzQ1LDE5MC41OTYgUSAxMDMwLjAwMCwxOTIuMDAwIDEwMjYuMDAwLDE5Mi4wMDAgTCA5NzguMDAwLDE5Mi4wMDAgUSA5NzQuMDAwLDE5Mi4wMDAgOTcwLjM3NSwxOTAuMzA4IEwgOTYyLjYyNSwxODYuNjkyIFEgOTU5LjAwMCwxODUuMDAwIDk1Ni4zNDMsMTgyLjAxMCBMIDk1My42NTcsMTc4Ljk5MCBRIDk1MS4wMDAsMTc2LjAwMCA5NDkuOTAxLDE3Mi4xNTQgTCA5NDguMDk5LDE2NS44NDYgUSA5NDcuMDAwLDE2Mi4wMDAgOTQ3LjAwMCwxNTguMDAwIEwgOTQ3LjAwMCw5OC43MzEgUSA5NDcuMDAwLDk3LjAwMCA5NDcuOTYwLDk1LjU2MCBaIE0gMTA2Ny4wMDAsOTQuMDAwIEwgMTA2Ny4wMDAsOTQuMDAwIEwgMTE3Ny4wMDAsOTUuMDAwIEwgMTE3Ni4wMDAsMTE4LjAwMCBMIDExMzQuMDAwLDExOS4wMDAgTCAxMTMzLjAwMCwxOTIuMDAwIEwgMTExMC4wMDAsMTkxLjAwMCBMIDExMTAuMDAwLDExOS4wMDAgTCAxMDY3LjAwMCwxMTguMDAwIFogTSAxMzAxLjAwMCw5NC4wMDAgTCAxMzAxLjAwMCw5NC4wMDAgTCAxMzI0LjAwMCw5NS4wMDAgTCAxMzI1LjAwMCwxMzEuMDAwIEwgMTM4Ni4wMDAsMTMxLjAwMCBMIDEzODYuMDAwLDk3LjM1OCBRIDEzODYuMDAwLDk2LjAwMCAxMzg2Ljk2MCw5NS4wNDAgTCAxMzg3LjA0MCw5NC45NjAgUSAxMzg4LjAwMCw5NC4wMDAgMTM4OS4zNTgsOTQuMDAwIEwgMTQwOS4wMDAsOTQuMDAwIEwgMTQxMC4wMDAsMTkxLjAwMCBMIDEzODYuMDAwLDE5MS4wMDAgTCAxMzg2LjAwMCwxNTUuMDAwIEwgMTMyNC4wMDAsMTU1LjAwMCBMIDEzMjQuMDAwLDE5MS4wMDAgTCAxMzAwLjAwMCwxOTIuMDAwIFogTSA3NDUuMTYwLDk1Ljk2MCBMIDc0NS4xNjAsOTUuOTYwIFEgNzQ5LjAwMCw5NS4wMDAgNzUyLjk1OCw5NS4wMDAgTCA4MDEuMDAwLDk1LjAwMCBRIDgwNS4wMDAsOTUuMDAwIDgwOC44MzEsOTYuMTQ5IEwgODExLjE2OSw5Ni44NTEgUSA4MTUuMDAwLDk4LjAwMCA4MTguMjU1LDEwMC4zMjUgTCA4MTguNzQ1LDEwMC42NzUgUSA4MjIuMDAwLDEwMy4wMDAgODIzLjk4NSwxMDYuNDczIEwgODI4LjAxNSwxMTMuNTI3IFEgODMwLjAwMCwxMTcuMDAwIDgzMC43ODQsMTIwLjkyMiBMIDgzMS42MTIsMTI1LjA1OSBRIDgzMi4wMDAsMTI3LjAwMCA4MzEuNTIwLDEyOC45MjAgTCA4MzEuMDAwLDEzMS4wMDAgTCA4MTEuMjIwLDEzMS4wMDAgUSA4MDguMDAwLDEzMS4wMDAgODA2LjU2MCwxMjguMTIwIEwgODA2LjQ0MCwxMjcuODgwIFEgODA1LjAwMCwxMjUuMDAwIDgwMi40MjQsMTIzLjA2OCBMIDgwMC4yMDAsMTIxLjQwMCBRIDc5Ny4wMDAsMTE5LjAwMCA3OTMuMDAwLDExOS4wMDAgTCA3NjEuMDAwLDExOS4wMDAgUSA3NTcuMDAwLDExOS4wMDAgNzUzLjg0MywxMjEuNDU2IEwgNzUwLjc1OCwxMjMuODU1IFEgNzQ4LjAwMCwxMjYuMDAwIDc0Ny4wNDAsMTI5LjM2MCBMIDc0Ni45NjAsMTI5LjY0MCBRIDc0Ni4wMDAsMTMzLjAwMCA3NDYuMTQ1LDEzNi40OTEgTCA3NDYuOTExLDE1NC44NTUgUSA3NDcuMDAwLDE1Ny4wMDAgNzQ3Ljk2MCwxNTguOTIwIEwgNzQ4LjA0MCwxNTkuMDgwIFEgNzQ5LjAwMCwxNjEuMDAwIDc1MC43MTcsMTYyLjI4OCBMIDc1My44MDAsMTY0LjYwMCBRIDc1Ny4wMDAsMTY3LjAwMCA3NjEuMDAwLDE2Ny4wMDAgTCA3OTMuNDE1LDE2Ny4wMDAgUSA3OTYuMDAwLDE2Ny4wMDAgNzk4LjQwMCwxNjYuMDQwIEwgNzk4LjYwMCwxNjUuOTYwIFEgODAxLjAwMCwxNjUuMDAwIDgwMi40ODIsMTYyLjg4MiBMIDgwNS43MDYsMTU4LjI3NyBRIDgwOC4wMDAsMTU1LjAwMCA4MTIuMDAwLDE1NS4wMDAgTCA4MzEuMDAwLDE1NS4wMDAgTCA4MzEuNTIwLDE1OC4xMjAgUSA4MzIuMDAwLDE2MS4wMDAgODMxLjM2NywxNjMuODUwIEwgODMwLjg2OCwxNjYuMDk1IFEgODMwLjAwMCwxNzAuMDAwIDgyOC4wNTcsMTczLjQ5NyBMIDgyNi45NDMsMTc1LjUwMyBRIDgyNS4wMDAsMTc5LjAwMCA4MjIuMTcyLDE4MS44MjggTCA4MjEuODI4LDE4Mi4xNzIgUSA4MTkuMDAwLDE4NS4wMDAgODE1LjMyMywxODYuNTc2IEwgODA4LjY3NywxODkuNDI0IFEgODA1LjAwMCwxOTEuMDAwIDgwMS4wMDAsMTkxLjAwMCBMIDc1My4wMDAsMTkxLjAwMCBRIDc0OS4wMDAsMTkxLjAwMCA3NDUuMTY5LDE4OS44NTEgTCA3NDIuODMxLDE4OS4xNDkgUSA3MzkuMDAwLDE4OC4wMDAgNzM1LjgwMCwxODUuNjAwIEwgNzM0LjIwMCwxODQuNDAwIFEgNzMxLjAwMCwxODIuMDAwIDcyOC45NDIsMTc4LjU3MCBMIDcyNy4wNTgsMTc1LjQzMCBRIDcyNS4wMDAsMTcyLjAwMCA3MjQuMTAxLDE2OC4xMDIgTCA3MjIuODk5LDE2Mi44OTggUSA3MjIuMDAwLDE1OS4wMDAgNzIyLjEwMywxNTUuMDAxIEwgNzIyLjg5NywxMjMuOTk5IFEgNzIzLjAwMCwxMjAuMDAwIDcyNC41MzgsMTE2LjMwOCBMIDcyNi41NTgsMTExLjQ2MSBRIDcyOC4wMDAsMTA4LjAwMCA3MzAuNDAwLDEwNS4xMjAgTCA3MzAuNjAwLDEwNC44ODAgUSA3MzMuMDAwLDEwMi4wMDAgNzM2LjE3OSwxMDAuMDEzIEwgNzM3LjY0Myw5OS4wOTggUSA3NDEuMDAwLDk3LjAwMCA3NDQuODQwLDk2LjA0MCBaIE0gMTIwNi4yNjcsOTYuNDM2IEwgMTIwNi4yNjcsOTYuNDM2IFEgMTIxMC4wMDAsOTUuMDAwIDEyMTQuMDAwLDk1LjAwMCBMIDEyNjMuMDAwLDk1LjAwMCBRIDEyNjcuMDAwLDk1LjAwMCAxMjcwLjc1OSw5Ni4zNjcgTCAxMjc0LjI0MSw5Ny42MzMgUSAxMjc4LjAwMCw5OS4wMDAgMTI4MS4wMzcsMTAxLjYwMyBMIDEyODEuOTYzLDEwMi4zOTcgUSAxMjg1LjAwMCwxMDUuMDAwIDEyODYuNzg5LDEwOC41NzggTCAxMjkwLjIxMSwxMTUuNDIyIFEgMTI5Mi4wMDAsMTE5LjAwMCAxMjkxLjY2OCwxMjIuOTg2IEwgMTI5MS4wMDAsMTMxLjAwMCBMIDEyNzMuMDAwLDEzMS4wMDAgUSAxMjY5LjAwMCwxMzEuMDAwIDEyNjcuMjExLDEyNy40MjIgTCAxMjY2LjczMSwxMjYuNDYxIFEgMTI2NS4wMDAsMTIzLjAwMCAxMjYxLjY0MCwxMjEuMDgwIEwgMTI2MS4zNjAsMTIwLjkyMCBRIDEyNTguMDAwLDExOS4wMDAgMTI1NC4xMzAsMTE5LjAwMCBMIDEyMjMuMDAwLDExOS4wMDAgUSAxMjE5LjAwMCwxMTkuMDAwIDEyMTUuNjcyLDEyMS4yMTkgTCAxMjEzLjMyOCwxMjIuNzgxIFEgMTIxMC4wMDAsMTI1LjAwMCAxMjA5LjAzMCwxMjguODgxIEwgMTIwNy45NzAsMTMzLjExOSBRIDEyMDcuMDAwLDEzNy4wMDAgMTIwNy4zNjIsMTQwLjk4NCBMIDEyMDguNjYxLDE1NS4yNjYgUSAxMjA5LjAwMCwxNTkuMDAwIDEyMTEuNDAwLDE2MS44ODAgTCAxMjEyLjM0NSwxNjMuMDE0IFEgMTIxNC4wMDAsMTY1LjAwMCAxMjE2LjQwMCwxNjUuOTYwIEwgMTIxNi42MDAsMTY2LjA0MCBRIDEyMTkuMDAwLDE2Ny4wMDAgMTIyMS41ODUsMTY3LjAwMCBMIDEyNTQuMTMwLDE2Ny4wMDAgUSAxMjU4LjAwMCwxNjcuMDAwIDEyNjEuMzYwLDE2NS4wODAgTCAxMjYxLjY0MCwxNjQuOTIwIFEgMTI2NS4wMDAsMTYzLjAwMCAxMjY2LjczMSwxNTkuNTM5IEwgMTI2Ny4yMTEsMTU4LjU3OCBRIDEyNjkuMDAwLDE1NS4wMDAgMTI3My4wMDAsMTU1LjAwMCBMIDEyOTIuMDAwLDE1NS4wMDAgTCAxMjkxLjI2NiwxNjYuMDA5IFEgMTI5MS4wMDAsMTcwLjAwMCAxMjg4LjgzNywxNzMuMzY1IEwgMTI4NC4xNjMsMTgwLjYzNSBRIDEyODIuMDAwLDE4NC4wMDAgMTI3OC42MDgsMTg2LjEyMCBMIDEyNzcuMzU3LDE4Ni45MDIgUSAxMjc0LjAwMCwxODkuMDAwIDEyNzAuMTYwLDE4OS45NjAgTCAxMjY5Ljg0MCwxOTAuMDQwIFEgMTI2Ni4wMDAsMTkxLjAwMCAxMjYyLjA0MiwxOTEuMDAwIEwgMTIxNC4wMDAsMTkxLjAwMCBRIDEyMTAuMDAwLDE5MS4wMDAgMTIwNi4yNjcsMTg5LjU2NCBMIDEyMDAuNzMzLDE4Ny40MzYgUSAxMTk3LjAwMCwxODYuMDAwIDExOTQuMTcyLDE4My4xNzIgTCAxMTkzLjgyOCwxODIuODI4IFEgMTE5MS4wMDAsMTgwLjAwMCAxMTg5LjA1NywxNzYuNTAzIEwgMTE4Ny45NDMsMTc0LjQ5NyBRIDExODYuMDAwLDE3MS4wMDAgMTE4NS4xMzIsMTY3LjA5NSBMIDExODQuODY4LDE2NS45MDUgUSAxMTg0LjAwMCwxNjIuMDAwIDExODQuMDkxLDE1OC4wMDEgTCAxMTg0LjkwOSwxMjEuOTk5IFEgMTE4NS4wMDAsMTE4LjAwMCAxMTg2LjY1NSwxMTQuMzU5IEwgMTE4OC4zNDUsMTEwLjY0MSBRIDExOTAuMDAwLDEwNy4wMDAgMTE5Mi44MjgsMTA0LjE3MiBMIDExOTQuMTcyLDEwMi44MjggUSAxMTk3LjAwMCwxMDAuMDAwIDEyMDAuNzMzLDk4LjU2NCBaIE0gNTI0Ljc0OSwxMTguMDAwIEwgNTI0Ljc0OSwxMTguMDAwIFEgNTIxLjAwMCwxMTguMDAwIDUxOC42MDAsMTIwLjg4MCBMIDUxOC40MDAsMTIxLjEyMCBRIDUxNi4wMDAsMTI0LjAwMCA1MTQuMzIzLDEyNy4zNTMgTCA1MDEuMDAwLDE1NC4wMDAgTCA1NDguMDAwLDE1NC4wMDAgTCA1MzIuODg4LDEyMi44MzIgUSA1MzIuMDAwLDEyMS4wMDAgNTMwLjU2MCwxMTkuNTYwIEwgNTMwLjQ0MCwxMTkuNDQwIFEgNTI5LjAwMCwxMTguMDAwIDUyNi45NjQsMTE4LjAwMCBaIE0gNjI3LjM1NywxMTguMDI3IEwgNjI3LjM1NywxMTguMDI3IFEgNjI2LjAwMCwxMTguMDAwIDYyNS4wNDAsMTE4Ljk2MCBMIDYyNC45NjAsMTE5LjA0MCBRIDYyNC4wMDAsMTIwLjAwMCA2MjQuMDUwLDEyMS4zNTcgTCA2MjUuMDAwLDE0Ny4wMDAgTCA2NzQuNDgyLDE0Ny4wMDAgUSA2NzYuMDAwLDE0Ny4wMDAgNjc3LjQ0MCwxNDYuNTIwIEwgNjc3LjU2MCwxNDYuNDgwIFEgNjc5LjAwMCwxNDYuMDAwIDY3OS45ODgsMTQ0Ljg0OCBMIDY4Mi4zOTcsMTQyLjAzNyBRIDY4NS4wMDAsMTM5LjAwMCA2ODUuMDAwLDEzNS4wMDAgTCA2ODUuMDAwLDEzMS4wMDAgUSA2ODUuMDAwLDEyNy4wMDAgNjgyLjE3MiwxMjQuMTcyIEwgNjc5LjgyOCwxMjEuODI4IFEgNjc3LjAwMCwxMTkuMDAwIDY3My4wMDEsMTE4LjkyMiBaIj48L3BhdGg+PC9zdmc+">
+  <h1>Portal de devoluciones</h1>
+  <div class="eyebrow"><i></i>Departamento de Post venta</div>
+</div></header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-new" aria-selected="true">Nueva solicitud</button>
+    <button class="tab" role="tab" id="t-hist" aria-selected="false">Historial <span id="cnt"></span></button>
+  </div>
+
+  <section id="v-new">
+    <div class="card"><h2>Cliente</h2>
+      <div class="grid">
+        <div class="f"><label for="rut">RUT cliente</label><input id="rut" placeholder="12.345.678-5" autocomplete="off"><div class="err" id="rut-m"></div></div>
+        <div class="f"><label for="nombre">Nombre cliente</label><input id="nombre" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Documento</h2>
+      <div class="grid">
+        <div class="f"><label for="factura">N° factura</label><input id="factura" inputmode="numeric" maxlength="6" placeholder="6 dígitos"></div>
+        <div class="f"><label for="ffact">Fecha factura</label><input id="ffact" type="date"></div>
+        <div class="f"><span class="lbl">Vendedor</span>
+          <button type="button" class="sel" id="vsel"><span id="vlab">Seleccionar vendedor</span><span>▾</span></button>
+        </div>
+        <div class="f" style="justify-content:flex-end"><button type="button" class="btn sm" id="vadd" style="align-self:flex-start">+ Agregar vendedor</button></div>
+      </div>
+      <div class="row" id="vform" hidden style="margin-top:12px"><input id="vnew" placeholder="Nombre del vendedor" style="max-width:260px"><button class="btn p sm" id="vok" type="button">Guardar</button><button class="btn sm" id="vno" type="button">Cancelar</button></div>
+    </div>
+    <div class="card"><h2>Productos</h2>
+      <div id="prods"></div>
+      <div class="row" style="justify-content:space-between"><button class="btn sm" id="padd" type="button">+ Agregar producto</button>
+        <div class="total"><span>Monto neto total</span><b id="tot">$0</b></div></div>
+    </div>
+    <div class="card"><h2>Motivo de devolución</h2>
+      <textarea id="motivo" placeholder="Describe el motivo (obligatorio)"></textarea>
+    </div>
+    <div class="row"><button class="btn p" id="send" type="button">Enviar solicitud</button><button class="btn" id="cancel" type="button" hidden>Cancelar edición</button><span class="err" id="send-m"></span></div>
+  </section>
+
+  <section id="v-hist" hidden>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn p" id="dl-img" type="button">📅 Descargar devoluciones de hoy</button>
+      <button class="btn" id="dl-all" type="button">⬇ Descargar historial completo</button>
+    </div>
+    <div class="tw"><table><thead><tr>
+      <th>ID</th><th>Fecha</th><th>RUT</th><th>Cliente</th><th>Factura</th><th>F. fact.</th><th>Vendedor</th><th>Código</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Subtotal</th><th class="n">Total</th><th>Motivo</th><th></th>
+    </tr></thead><tbody id="tb"></tbody></table>
+      <div class="empty" id="empty">Aún no hay solicitudes. Las que envíes aparecerán aquí.</div></div>
+  </section>
+</div>
+<div id="layer"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var K={v:"devoluciones_vendedores",s:"devoluciones_solicitudes",c:"devoluciones_contador"};
+var WEBHOOK="https://hook.us2.make.com/7fi1jsebmwqxyapsxxc8fi6g7jjfa1li", DEST="s.escobar@starchile.cl";
+function fail(){toast("No se pudo guardar en el servidor. Revisa tu conexión e intenta de nuevo.")}
+function api(body){return fetch("/api/data",{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"error");return j})})}
+function cargar(){return api().then(function(j){sols=j.sols;vend=j.vend;renderHist()}).catch(function(){toast("No se pudo cargar el historial desde el servidor.")})}
+var vend=[], sols=[], vsel="", prods=[], editing=null;
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clp(n){return "$"+Math.round(n||0).toLocaleString("es-CL")}
+function hoy(){return new Date().toLocaleDateString("es-CL")}
+function fmtRut(v){var c=v.replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<2)return c;var b=c.slice(0,-1),d=c.slice(-1);return b.replace(/\B(?=(\d{3})+(?!\d))/g,".")+"-"+d}
+function rutOk(v){var c=v.replace(/[^0-9kK]/g,"").toUpperCase();if(c.length<8)return false;var b=c.slice(0,-1),d=c.slice(-1),s=0,m=2;for(var i=b.length-1;i>=0;i--){s+=+b[i]*m;m=m===7?2:m+1}var r=11-s%11,e=r===11?"0":r===10?"K":String(r);return e===d}
+function fmtF(iso){if(!iso)return "";var p=iso.split("-");return p[2]+"-"+p[1]+"-"+p[0]}
+function newProd(){return {cod:"",qty:"",prc:""}}
+function sub(p){return (+p.qty||0)*(+p.prc||0)}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3800)}
+function confirmar(msg,ok){return new Promise(function(res){var m=document.createElement("div");m.className="modal";m.innerHTML='<div class="box"><p></p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="0">Cancelar</button><button class="btn p" data-x="1"></button></div></div>';m.querySelector("p").textContent=msg;m.querySelector("[data-x='1']").textContent=ok||"Eliminar";m.onclick=function(e){var x=e.target.getAttribute&&e.target.getAttribute("data-x");if(x!==null||e.target===m){m.remove();res(x==="1")}};$("layer").appendChild(m)})}
+
+/* Tabs */
+function tab(n){$("v-new").hidden=n!=="new";document.querySelector(".wrap").classList.toggle("wide",n==="hist");document.querySelector("header .in").classList.toggle("wide",n==="hist");$("v-hist").hidden=n!=="hist";$("t-new").setAttribute("aria-selected",n==="new");$("t-hist").setAttribute("aria-selected",n==="hist");if(n==="hist"){renderHist();cargar()}}
+$("t-new").onclick=function(){tab("new")};$("t-hist").onclick=function(){tab("hist")};
+
+/* RUT / factura */
+$("rut").oninput=function(){var v=fmtRut(this.value);this.value=v;var m=$("rut-m");if(v.length<9){m.textContent="";m.className="err"}else if(rutOk(v)){m.textContent="RUT válido";m.className="ok"}else{m.textContent="RUT inválido";m.className="err"}};
+$("factura").oninput=function(){this.value=this.value.replace(/\D/g,"").slice(0,6)};
+
+/* Vendedor */
+function vlabel(){$("vlab").textContent=vsel||"Seleccionar vendedor"}
+$("vsel").onclick=function(e){e.stopPropagation();if(document.querySelector(".panel")){closeP();return}
+  var r=this.getBoundingClientRect(),p=document.createElement("div");p.className="panel";p.style.left=r.left+"px";p.style.top=(r.bottom+4)+"px";p.style.width=r.width+"px";
+  if(!vend.length)p.innerHTML='<div class="empty" style="padding:14px">Sin vendedores. Usa "+ Agregar vendedor".</div>';
+  vend.forEach(function(n){var o=document.createElement("div");o.className="opt";o.innerHTML='<span></span><button type="button" title="Eliminar vendedor" aria-label="Eliminar">🗑</button>';o.firstChild.textContent=n;
+    o.onclick=function(){vsel=n;vlabel();closeP()};
+    o.querySelector("button").onclick=function(ev){ev.stopPropagation();closeP();confirmar("¿Eliminar al vendedor "+n+"?").then(function(y){if(y){vend=vend.filter(function(x){return x!==n});if(vsel===n){vsel="";vlabel()}api({action:"vend_del",name:n}).catch(fail);toast("Vendedor eliminado")}})};
+    p.appendChild(o)});
+  document.body.appendChild(p)};
+function closeP(){var p=document.querySelector(".panel");if(p)p.remove()}
+document.addEventListener("click",closeP);window.addEventListener("scroll",closeP,true);
+$("vadd").onclick=function(){$("vform").hidden=false;$("vnew").focus()};
+$("vno").onclick=function(){$("vform").hidden=true;$("vnew").value=""};
+$("vok").onclick=function(){var n=$("vnew").value.trim();if(!n)return;if(vend.indexOf(n)<0){vend.push(n);api({action:"vend_add",name:n}).catch(fail)}vsel=n;vlabel();$("vnew").value="";$("vform").hidden=true};
+
+/* Productos */
+function renderProds(){var h="";prods.forEach(function(p,i){h+='<div class="prod"><div class="f"><label>Código del producto</label><input data-i="'+i+'" data-k="cod" value="'+esc(p.cod)+'"></div><div class="f"><label>Cantidad</label><input data-i="'+i+'" data-k="qty" type="number" min="0" value="'+esc(p.qty)+'"></div><div class="f"><label>Precio</label><input data-i="'+i+'" data-k="prc" type="number" min="0" value="'+esc(p.prc)+'"></div><div class="f"><label>Monto neto</label><input readonly id="sub'+i+'" value="'+clp(sub(p))+'"></div>'+(prods.length>1?'<button class="btn sm" type="button" data-del="'+i+'" aria-label="Quitar producto">✕ Quitar</button>':'')+'</div>'});$("prods").innerHTML=h;total()}
+function total(){$("tot").textContent=clp(prods.reduce(function(a,p){return a+sub(p)},0))}
+$("prods").oninput=function(e){var i=e.target.getAttribute("data-i");if(i===null)return;prods[i][e.target.getAttribute("data-k")]=e.target.value;var s=$("sub"+i);if(s)s.value=clp(sub(prods[i]));total()};
+$("prods").onclick=function(e){var d=e.target.getAttribute("data-del");if(d!==null){prods.splice(+d,1);renderProds()}};
+$("padd").onclick=function(){prods.push(newProd());renderProds()};
+
+/* Enviar */
+function reset(){editing=null;$("rut").value="";$("rut-m").textContent="";$("nombre").value="";$("factura").value="";$("ffact").value="";$("motivo").value="";vsel="";vlabel();prods=[newProd()];renderProds();$("cancel").hidden=true;$("send").textContent="Enviar solicitud";$("send-m").textContent=""}
+$("cancel").onclick=reset;
+$("send").onclick=function(){
+  var m=$("send-m"),rut=$("rut").value,pv=prods.filter(function(p){return p.cod.trim()||p.qty||p.prc});
+  if(!rutOk(rut))return m.textContent="Revisa el RUT del cliente.";
+  if(!$("nombre").value.trim())return m.textContent="Falta el nombre del cliente.";
+  if($("factura").value.length!==6)return m.textContent="La factura debe tener 6 dígitos.";
+  if(!$("ffact").value)return m.textContent="Falta la fecha de la factura.";
+  if(!vsel)return m.textContent="Selecciona un vendedor.";
+  if(!pv.length||pv.some(function(p){return !p.cod.trim()||!(+p.qty>0)||!(+p.prc>0)}))return m.textContent="Completa código, cantidad y precio de cada producto.";
+  if(!$("motivo").value.trim())return m.textContent="El motivo de devolución es obligatorio.";
+  m.textContent="";
+  var tot=pv.reduce(function(a,p){return a+sub(p)},0), fecha, eid=editing, wasEdit=!!editing;
+  if(editing){var o=sols.filter(function(s){return s.cab.id===editing})[0];fecha=o?o.cab.fecha:hoy()}else{fecha=hoy()}
+  var rec={cab:{id:eid||"",fecha:fecha,rut:rut,nombre:$("nombre").value.trim(),vendedor:vsel,factura:$("factura").value,fechaFact:$("ffact").value,motivo:$("motivo").value.trim(),total:tot},
+    prods:pv.map(function(p){return {cod:p.cod.trim(),qty:+p.qty,prc:+p.prc,sub:sub(p)}})};
+  var btn=$("send");btn.disabled=true;
+  api({action:wasEdit?"update":"add",rec:rec}).then(function(j){rec=j.rec;
+    if(wasEdit){sols=sols.map(function(s){return s.cab.id===eid?rec:s})}else{sols.unshift(rec)}
+    reset();toast(wasEdit?"Solicitud "+rec.cab.id+" actualizada":"Solicitud "+rec.cab.id+" guardada");
+    if(!wasEdit)webhook(rec);
+  }).catch(fail).then(function(){btn.disabled=false});
+};
+function webhook(r){
+  var c=r.cab,rows=r.prods.map(function(p){return "<tr><td style='padding:6px 10px;border:1px solid #D5DADD'>"+esc(p.cod)+"</td><td style='padding:6px 10px;border:1px solid #D5DADD;text-align:right'>"+p.qty+"</td><td style='padding:6px 10px;border:1px solid #D5DADD;text-align:right'>"+clp(p.prc)+"</td><td style='padding:6px 10px;border:1px solid #D5DADD;text-align:right'>"+clp(p.sub)+"</td></tr>"}).join("");
+  var html="<div style='font-family:Arial,sans-serif;color:#20282C'><div style='background:#20282C;color:#fff;padding:14px 18px;border-bottom:5px solid #B31A23'><b>Nueva solicitud de devolución "+esc(c.id)+"</b></div><p><b>Cliente:</b> "+esc(c.nombre)+" ("+esc(c.rut)+")<br><b>Factura:</b> "+esc(c.factura)+" del "+fmtF(c.fechaFact)+"<br><b>Vendedor:</b> "+esc(c.vendedor)+"<br><b>Fecha:</b> "+esc(c.fecha)+"</p><table style='border-collapse:collapse;font-size:13px'><tr style='background:#20282C;color:#fff'><th style='padding:6px 10px'>Código</th><th style='padding:6px 10px'>Cant.</th><th style='padding:6px 10px'>Precio</th><th style='padding:6px 10px'>Subtotal</th></tr>"+rows+"</table><p><b>Monto neto total: "+clp(c.total)+"</b></p><p><b>Motivo:</b> "+esc(c.motivo)+"</p></div>";
+  var body={destinatario:DEST,asunto:"Nueva solicitud de devolución "+c.id+" - "+c.nombre,cuerpo_html:html,id:c.id,fecha:c.fecha,rut:c.rut,nombre:c.nombre,vendedor:c.vendedor,factura:c.factura,fecha_factura:c.fechaFact,motivo:c.motivo,monto_total:c.total,productos:r.prods};
+  try{fetch(WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).catch(function(){toast("La solicitud se guardó, pero no se pudo enviar el correo desde esta vista.")})}catch(e){toast("La solicitud se guardó, pero no se pudo enviar el correo desde esta vista.")}
+}
+
+/* Historial */
+function renderHist(){
+  $("cnt").textContent=sols.length?"("+sols.length+")":"";$("empty").hidden=sols.length>0;
+  var h="";sols.forEach(function(s,gi){var c=s.cab,n=s.prods.length;
+    s.prods.forEach(function(p,i){h+='<tr'+(gi%2?' class="g"':'')+'>';
+      if(i===0){var rs=' rowspan="'+n+'"';h+='<td'+rs+'><span class="idtag">'+esc(c.id)+'</span></td><td'+rs+'>'+esc(c.fecha)+'</td><td'+rs+'>'+esc(c.rut)+'</td><td'+rs+'>'+esc(c.nombre)+'</td><td'+rs+'>'+esc(c.factura)+'</td><td'+rs+'>'+fmtF(c.fechaFact)+'</td><td'+rs+'>'+esc(c.vendedor)+'</td>'}
+      h+='<td>'+esc(p.cod)+'</td><td class="n">'+p.qty+'</td><td class="n">'+clp(p.prc)+'</td><td class="n">'+clp(p.sub)+'</td>';
+      if(i===0){var rs2=' rowspan="'+n+'"';h+='<td class="n" '+rs2.trim()+'><b>'+clp(c.total)+'</b></td><td'+rs2+' style="min-width:220px">'+esc(c.motivo)+'</td><td'+rs2+' style="white-space:nowrap"><button class="btn sm" data-ed="'+esc(c.id)+'" title="Editar">✏️</button> <button class="btn sm" data-rm="'+esc(c.id)+'" title="Eliminar">🗑️</button></td>'}
+      h+='</tr>'})});
+  $("tb").innerHTML=h}
+$("tb").onclick=function(e){var b=e.target.closest("button");if(!b)return;var ed=b.getAttribute("data-ed"),rm=b.getAttribute("data-rm");
+  if(ed){var s=sols.filter(function(x){return x.cab.id===ed})[0];if(!s)return;editing=ed;var c=s.cab;$("rut").value=c.rut;$("nombre").value=c.nombre;$("factura").value=c.factura;$("ffact").value=c.fechaFact;$("motivo").value=c.motivo;vsel=c.vendedor;if(vend.indexOf(vsel)<0)vend.push(vsel);vlabel();prods=s.prods.map(function(p){return {cod:p.cod,qty:p.qty,prc:p.prc}});renderProds();$("send").textContent="Guardar cambios";$("cancel").hidden=false;tab("new");window.scrollTo(0,0)}
+  if(rm)confirmar("¿Eliminar la solicitud "+rm+"? Esta acción no se puede deshacer.").then(function(y){if(y){api({action:"delete",id:rm}).then(function(){sols=sols.filter(function(x){return x.cab.id!==rm});renderHist();toast("Solicitud eliminada")}).catch(fail)}})};
+
+/* Descargas */
+async function guardar(filename,data){
+  try{var blob=data instanceof Blob?data:new Blob([data],{type:"text/plain;charset=utf-8"});
+    var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+    toast("Archivo descargado: "+filename)}
+  catch(e){toast("No se pudo guardar el archivo.")}}
+function csv(list){var q=function(v){return '"'+String(v).replace(/"/g,'""')+'"'};var L=[["ID","Fecha","RUT","Cliente","Factura","Fecha factura","Vendedor","Codigo","Cantidad","Precio","Subtotal","Total","Motivo"].map(q).join(";")];
+  list.forEach(function(s){var c=s.cab;s.prods.forEach(function(p){L.push([c.id,c.fecha,c.rut,c.nombre,c.factura,fmtF(c.fechaFact),c.vendedor,p.cod,p.qty,p.prc,p.sub,c.total,c.motivo].map(q).join(";"))})});return "\uFEFF"+L.join("\r\n")}
+$("dl-all").onclick=async function(){if(!sols.length)return toast("No hay solicitudes para descargar.");var b=this;b.disabled=true;try{var blob=await pngHoy(sols.slice().reverse(),"Historial de devoluciones","Total historial");if(!blob)throw new Error("png");var t=new Date();var f=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");await guardar("Historial-devoluciones-"+f+".png",blob)}catch(e){toast("No se pudo generar la imagen.")}b.disabled=false};
+
+function wrap(ctx,t,w){var words=String(t).split(/\s+/),lines=[],l="";words.forEach(function(x){var tt=l?l+" "+x:x;if(ctx.measureText(tt).width<=w||!l){l=tt}else{lines.push(l);l=x}});if(l)lines.push(l);
+  return lines.reduce(function(a,ln){while(ctx.measureText(ln).width>w&&ln.length>1){var k=ln.length;while(k>1&&ctx.measureText(ln.slice(0,k)).width>w)k--;a.push(ln.slice(0,k));ln=ln.slice(k)}a.push(ln);return a},[])}
+var LOGO_SRC="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDEwIDIzNSI+PHBhdGggZmlsbD0iI0IzMUEyMyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNIDExNy4wMDAsMC4wMDAgTCAxMTcuMDAwLDAuMDAwIEwgMTQ2LjAwMCw4Ny4wMDAgTCAyMzQuMDAwLDg3LjAwMCBMIDIzNC4wMDAsOTQuMDAwIEwgMTQyLjAwMCw5NC4wMDAgTCAxMTguMDAwLDIwLjAwMCBMIDExNi4wMDAsMjEuMDAwIEwgOTIuMDAwLDk0LjAwMCBMIDAuMDAwLDk0LjAwMCBMIDEuMDAwLDg3LjAwMCBMIDg4LjAwMCw4Ny4wMDAgWiBNIDExNy4wMDAsMzkuMDAwIEwgMTE3LjAwMCwzOS4wMDAgTCAxMzguMDAwLDEwMS4wMDAgTCAyMzQuMDAwLDEwMS4wMDAgTCAyMzQuMDAwLDEwNy4wMDAgTCAxMzQuMDAwLDEwNy4wMDAgTCAxMTguMDAwLDU4LjAwMCBMIDExNi4wMDAsNTkuMDAwIEwgMTAxLjAwMCwxMDcuMDAwIEwgMC4wMDAsMTA3LjAwMCBMIDAuMDAwLDEwMS4wMDAgTCA5Ni4wMDAsMTAxLjAwMCBaIE0gNzYuMDAwLDEyOC4wMDAgTCA3Ni4wMDAsMTI4LjAwMCBMIDg4LjAwMCwxMzUuMDAwIEwgOTAuMDAwLDEzNy4wMDAgTCA5MC4wMDAsMTQxLjAwMCBMIDczLjAwMCwxOTAuMDAwIEwgMTE2LjAwMCwxNTguMDAwIEwgMTE5LjAwMCwxNTguMDAwIEwgMTYxLjAwMCwxOTAuMDAwIEwgMTQ0LjAwMCwxMzkuMDAwIEwgMTQ1LjAwMCwxMzYuMDAwIEwgMTU4LjAwMCwxMjguMDAwIEwgMTkzLjAwMCwyMzQuMDAwIEwgMTIwLjAwMCwxNzkuMDAwIEwgMTE2LjAwMCwxNzguMDAwIEwgNDEuMDAwLDIzNS4wMDAgWiI+PC9wYXRoPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTSAyNzcuMTM1LDk1LjAzMSBMIDI3Ny4xMzUsOTUuMDMxIFEgMjgxLjAwMCw5NC4wMDAgMjg1LjAwMCw5NC4wMDAgTCAzMjkuMDAwLDk0LjAwMCBRIDMzMy4wMDAsOTQuMDAwIDMzNi45MzUsOTQuNzE2IEwgMzQwLjA2NSw5NS4yODQgUSAzNDQuMDAwLDk2LjAwMCAzNDcuMzI4LDk4LjIxOSBMIDM1Mi42NzIsMTAxLjc4MSBRIDM1Ni4wMDAsMTA0LjAwMCAzNTcuOTQzLDEwNy40OTcgTCAzNTkuMDU3LDEwOS41MDMgUSAzNjEuMDAwLDExMy4wMDAgMzYxLjAwMCwxMTcuMDAwIEwgMzYxLjAwMCwxMjIuMDAwIEwgMzQyLjAwMCwxMjIuMDAwIFEgMzM4LjAwMCwxMjIuMDAwIDMzNS42NzUsMTE4Ljc0NSBMIDMzNS4zMjUsMTE4LjI1NSBRIDMzMy4wMDAsMTE1LjAwMCAzMjkuMjA1LDExMy43MzUgTCAzMjcuNzk1LDExMy4yNjUgUSAzMjQuMDAwLDExMi4wMDAgMzIwLjAwMCwxMTIuMDAwIEwgMjk0Ljk1OCwxMTIuMDAwIFEgMjkxLjAwMCwxMTIuMDAwIDI4Ny4xNjAsMTEyLjk2MCBMIDI4Ni44NDAsMTEzLjA0MCBRIDI4My4wMDAsMTE0LjAwMCAyODAuNDI0LDExNy4wMDUgTCAyNzguNTYyLDExOS4xNzggUSAyNzcuMDAwLDEyMS4wMDAgMjc3LjAwMCwxMjMuNDAwIEwgMjc3LjAwMCwxMjMuNjAwIFEgMjc3LjAwMCwxMjYuMDAwIDI3OC44MDYsMTI3LjU4MCBMIDI4MS45OTAsMTMwLjM2NiBRIDI4NS4wMDAsMTMzLjAwMCAyODguOTk5LDEzMy4wNzMgTCAzMzYuMDAxLDEzMy45MjcgUSAzNDAuMDAwLDEzNC4wMDAgMzQzLjYzMiwxMzUuNjc2IEwgMzQ5LjM2OCwxMzguMzI0IFEgMzUzLjAwMCwxNDAuMDAwIDM1NS4yMTksMTQzLjMyOCBMIDM1OC43ODEsMTQ4LjY3MiBRIDM2MS4wMDAsMTUyLjAwMCAzNjEuMjY2LDE1NS45OTEgTCAzNjEuNzM0LDE2My4wMDkgUSAzNjIuMDAwLDE2Ny4wMDAgMzYwLjczNSwxNzAuNzk1IEwgMzYwLjI2NSwxNzIuMjA1IFEgMzU5LjAwMCwxNzYuMDAwIDM1Ni4zMjQsMTc4Ljk3MyBMIDM1Mi42NzYsMTgzLjAyNyBRIDM1MC4wMDAsMTg2LjAwMCAzNDYuMzQ1LDE4Ny42MjUgTCAzNDQuNjU1LDE4OC4zNzUgUSAzNDEuMDAwLDE5MC4wMDAgMzM3LjA0NywxOTAuNjA4IEwgMzMxLjk1MywxOTEuMzkyIFEgMzI4LjAwMCwxOTIuMDAwIDMyNC4wMDAsMTkyLjAwMCBMIDI4Ni4wMDAsMTkyLjAwMCBRIDI4Mi4wMDAsMTkyLjAwMCAyNzguMTU0LDE5MC45MDEgTCAyNzEuODQ2LDE4OS4wOTkgUSAyNjguMDAwLDE4OC4wMDAgMjY0LjY3MiwxODUuNzgxIEwgMjYyLjMyOCwxODQuMjE5IFEgMjU5LjAwMCwxODIuMDAwIDI1Ny4yMTEsMTc4LjQyMiBMIDI1NC41MTgsMTczLjAzNiBRIDI1My4wMDAsMTcwLjAwMCAyNTMuNDgwLDE2Ni42NDAgTCAyNTQuMDAwLDE2My4wMDAgTCAyNzMuMjAxLDE2My4wMDAgUSAyNzYuMDAwLDE2My4wMDAgMjc3LjQ0MCwxNjUuNDAwIEwgMjc3LjU2MCwxNjUuNjAwIFEgMjc5LjAwMCwxNjguMDAwIDI4MS41MDMsMTY5LjI1MiBMIDI4NS40MjIsMTcxLjIxMSBRIDI4OS4wMDAsMTczLjAwMCAyOTMuMDAwLDE3My4wMDAgTCAzMjEuMDAwLDE3My4wMDAgUSAzMjUuMDAwLDE3My4wMDAgMzI4Ljc0NSwxNzEuNTk2IEwgMzMwLjEyMiwxNzEuMDc5IFEgMzMzLjAwMCwxNzAuMDAwIDMzNC45MjAsMTY3LjYwMCBMIDMzNS4wODAsMTY3LjQwMCBRIDMzNy4wMDAsMTY1LjAwMCAzMzYuNjE5LDE2MS45NTAgTCAzMzYuNDgwLDE2MC44NDAgUSAzMzYuMDAwLDE1Ny4wMDAgMzMyLjg1MSwxNTQuNzUxIEwgMzMyLjI1NSwxNTQuMzI1IFEgMzI5LjAwMCwxNTIuMDAwIDMyNS4wMDAsMTUyLjAwMCBMIDI4Mi4wMDAsMTUyLjAwMCBRIDI3OC4wMDAsMTUyLjAwMCAyNzQuMTQxLDE1MC45NDggTCAyNzAuODU5LDE1MC4wNTIgUSAyNjcuMDAwLDE0OS4wMDAgMjYzLjgwMCwxNDYuNjAwIEwgMjYyLjIwMCwxNDUuNDAwIFEgMjU5LjAwMCwxNDMuMDAwIDI1Ny4yMTEsMTM5LjQyMiBMIDI1NC43ODksMTM0LjU3OCBRIDI1My4wMDAsMTMxLjAwMCAyNTMuMDAwLDEyNy4wMDAgTCAyNTMuMDAwLDExNi41ODUgUSAyNTMuMDAwLDExNC4wMDAgMjUzLjk2MCwxMTEuNjAwIEwgMjU0LjA0MCwxMTEuNDAwIFEgMjU1LjAwMCwxMDkuMDAwIDI1Ni44MjgsMTA3LjE3MiBMIDI2My4xNzIsMTAwLjgyOCBRIDI2Ni4wMDAsOTguMDAwIDI2OS44NjUsOTYuOTY5IFogTSAzNzAuMDAwLDk0LjAwMCBMIDM3MC4wMDAsOTQuMDAwIEwgNDc5LjAwMCw5NS4wMDAgTCA0NzguMDAwLDExOC4wMDAgTCA0MzYuMDAwLDExOS4wMDAgTCA0MzUuMDAwLDE5Mi4wMDAgTCA0MTMuMDAwLDE5Mi4wMDAgTCA0MTMuMDAwLDEyMS4zNTggUSA0MTMuMDAwLDEyMC4wMDAgNDEyLjA0MCwxMTkuMDQwIEwgNDExLjk2MCwxMTguOTYwIFEgNDExLjAwMCwxMTguMDAwIDQwOS42NDIsMTE4LjAwMCBMIDM3MC4wMDAsMTE4LjAwMCBaIE0gNTA1LjA4MCw5NS45MjAgTCA1MDUuMDgwLDk1LjkyMCBRIDUwNy4wMDAsOTQuMDAwIDUwOS43MTUsOTQuMDAwIEwgNTM5LjYwMCw5NC4wMDAgUSA1NDIuMDAwLDk0LjAwMCA1NDMuOTIwLDk1LjQ0MCBMIDU0NC4wODAsOTUuNTYwIFEgNTQ2LjAwMCw5Ny4wMDAgNTQ3LjEwOSw5OS4xMjggTCA1OTUuMDAwLDE5MS4wMDAgTCA1NzIuMDAwLDE5MS4wMDAgUSA1NjguMDAwLDE5MS4wMDAgNTY2LjMwOCwxODcuMzc1IEwgNTYyLjE0OCwxNzguNDYxIFEgNTYxLjAwMCwxNzYuMDAwIDU1OS4wODAsMTc0LjA4MCBMIDU1OC45MjAsMTczLjkyMCBRIDU1Ny4wMDAsMTcyLjAwMCA1NTQuMjg1LDE3Mi4wMDAgTCA0OTYuMDAwLDE3Mi4wMDAgUSA0OTIuMDAwLDE3Mi4wMDAgNDkwLjEzNywxNzUuNTQwIEwgNDgzLjg2MywxODcuNDYwIFEgNDgyLjAwMCwxOTEuMDAwIDQ3OC4wMDAsMTkxLjAwMCBMIDQ1NS4wMDAsMTkxLjAwMCBMIDUwMS43NTUsMTAwLjQxMyBRIDUwMy4wMDAsOTguMDAwIDUwNC45MjAsOTYuMDgwIFogTSA2MDIuMDAwLDk0LjAwMCBMIDYwMi4wMDAsOTQuMDAwIEwgNjc2LjAwMCw5NC4wMDAgUSA2ODAuMDAwLDk0LjAwMCA2ODMuOTIyLDk0Ljc4NCBMIDY4Ni4wNzgsOTUuMjE2IFEgNjkwLjAwMCw5Ni4wMDAgNjkzLjQ5Nyw5Ny45NDMgTCA2OTUuNTAzLDk5LjA1NyBRIDY5OS4wMDAsMTAxLjAwMCA3MDEuMjE5LDEwNC4zMjggTCA3MDQuNzgxLDEwOS42NzIgUSA3MDcuMDAwLDExMy4wMDAgNzA4LjE3NiwxMTYuODIzIEwgNzA5LjgyNCwxMjIuMTc3IFEgNzExLjAwMCwxMjYuMDAwIDcxMC43NTAsMTI5Ljk5MiBMIDcxMC4yNTAsMTM4LjAwOCBRIDcxMC4wMDAsMTQyLjAwMCA3MDguMzI0LDE0NS42MzIgTCA3MDQuODA1LDE1My4yNTcgUSA3MDQuMDAwLDE1NS4wMDAgNzA0LjAwMCwxNTYuOTIwIEwgNzA0LjAwMCwxNTcuMDgwIFEgNzA0LjAwMCwxNTkuMDAwIDcwNS42NDYsMTU5Ljk4OCBMIDcwNi42MDAsMTYwLjU2MCBRIDcwOS4wMDAsMTYyLjAwMCA3MDkuNzY5LDE2NC42OTEgTCA3MTAuMDQwLDE2NS42NDAgUSA3MTEuMDAwLDE2OS4wMDAgNzExLjAwMCwxNzIuNDk0IEwgNzExLjAwMCwxOTEuMDAwIEwgNjg4LjAwMCwxOTIuMDAwIEwgNjg3LjA3MiwxNzIuNTE2IFEgNjg3LjAwMCwxNzEuMDAwIDY4Ni41MjAsMTY5LjU2MCBMIDY4Ni40ODAsMTY5LjQ0MCBRIDY4Ni4wMDAsMTY4LjAwMCA2ODQuNzM3LDE2Ny4xNTggTCA2ODIuODgwLDE2NS45MjAgUSA2ODAuMDAwLDE2NC4wMDAgNjc2LjUzOSwxNjQuMDAwIEwgNjI3LjM1OCwxNjQuMDAwIFEgNjI2LjAwMCwxNjQuMDAwIDYyNS4wNDAsMTY0Ljk2MCBMIDYyNC45NjAsMTY1LjA0MCBRIDYyNC4wMDAsMTY2LjAwMCA2MjQuMDAwLDE2Ny4zNTggTCA2MjQuMDAwLDE5Mi4wMDAgTCA2MDEuMDAwLDE5Mi4wMDAgWiBNIDg0NC4wMDAsOTQuMDAwIEwgODQ0LjAwMCw5NC4wMDAgTCA4NjMuNjQyLDk0LjAwMCBRIDg2NS4wMDAsOTQuMDAwIDg2NS45NjAsOTQuOTYwIEwgODY2LjA0MCw5NS4wNDAgUSA4NjcuMDAwLDk2LjAwMCA4NjcuMDAwLDk3LjM1OCBMIDg2Ny4wMDAsMTY3LjAwMCBMIDkzNy4wMDAsMTY4LjAwMCBMIDkzNy4wMDAsMTkyLjAwMCBMIDg0My4wMDAsMTkyLjAwMCBaIE0gOTQ4LjA0MCw5NS40NDAgTCA5NDguMDQwLDk1LjQ0MCBRIDk0OS4wMDAsOTQuMDAwIDk1MC43MjksOTQuMDc5IEwgOTcxLjAwMCw5NS4wMDAgTCA5NzEuMDAwLDE1Mi4wMDAgUSA5NzEuMDAwLDE1Ni4wMDAgOTczLjIxOSwxNTkuMzI4IEwgOTc0Ljc4MSwxNjEuNjcyIFEgOTc3LjAwMCwxNjUuMDAwIDk4MC43OTUsMTY2LjI2NSBMIDk4Mi4yMDUsMTY2LjczNSBRIDk4Ni4wMDAsMTY4LjAwMCA5OTAuMDAwLDE2OC4wMDAgTCAxMDE4LjU1MiwxNjguMDAwIFEgMTAyMS4wMDAsMTY4LjAwMCAxMDIzLjQwMCwxNjcuNTIwIEwgMTAyMy42MDAsMTY3LjQ4MCBRIDEwMjYuMDAwLDE2Ny4wMDAgMTAyNy45OTIsMTY1LjU3NyBMIDEwMzAuMDI1LDE2NC4xMjUgUSAxMDMzLjAwMCwxNjIuMDAwIDEwMzQuNDQwLDE1OC42NDAgTCAxMDM0LjU2MCwxNTguMzYwIFEgMTAzNi4wMDAsMTU1LjAwMCAxMDM2LjAwMCwxNTEuMzQ0IEwgMTAzNi4wMDAsOTUuMDAwIEwgMTA1OS4wMDAsOTQuMDAwIEwgMTA1OS45NDEsMTU4LjAwMCBRIDEwNjAuMDAwLDE2Mi4wMDAgMTA1OS4wMzAsMTY1Ljg4MSBMIDEwNTcuODM5LDE3MC42NDIgUSAxMDU3LjAwMCwxNzQuMDAwIDEwNTUuMDgwLDE3Ni44ODAgTCAxMDU0LjkyMCwxNzcuMTIwIFEgMTA1My4wMDAsMTgwLjAwMCAxMDUwLjM3MiwxODIuMjUzIEwgMTA0OS4wMzcsMTgzLjM5NyBRIDEwNDYuMDAwLDE4Ni4wMDAgMTA0Mi4yNTUsMTg3LjQwNCBMIDEwMzMuNzQ1LDE5MC41OTYgUSAxMDMwLjAwMCwxOTIuMDAwIDEwMjYuMDAwLDE5Mi4wMDAgTCA5NzguMDAwLDE5Mi4wMDAgUSA5NzQuMDAwLDE5Mi4wMDAgOTcwLjM3NSwxOTAuMzA4IEwgOTYyLjYyNSwxODYuNjkyIFEgOTU5LjAwMCwxODUuMDAwIDk1Ni4zNDMsMTgyLjAxMCBMIDk1My42NTcsMTc4Ljk5MCBRIDk1MS4wMDAsMTc2LjAwMCA5NDkuOTAxLDE3Mi4xNTQgTCA5NDguMDk5LDE2NS44NDYgUSA5NDcuMDAwLDE2Mi4wMDAgOTQ3LjAwMCwxNTguMDAwIEwgOTQ3LjAwMCw5OC43MzEgUSA5NDcuMDAwLDk3LjAwMCA5NDcuOTYwLDk1LjU2MCBaIE0gMTA2Ny4wMDAsOTQuMDAwIEwgMTA2Ny4wMDAsOTQuMDAwIEwgMTE3Ny4wMDAsOTUuMDAwIEwgMTE3Ni4wMDAsMTE4LjAwMCBMIDExMzQuMDAwLDExOS4wMDAgTCAxMTMzLjAwMCwxOTIuMDAwIEwgMTExMC4wMDAsMTkxLjAwMCBMIDExMTAuMDAwLDExOS4wMDAgTCAxMDY3LjAwMCwxMTguMDAwIFogTSAxMzAxLjAwMCw5NC4wMDAgTCAxMzAxLjAwMCw5NC4wMDAgTCAxMzI0LjAwMCw5NS4wMDAgTCAxMzI1LjAwMCwxMzEuMDAwIEwgMTM4Ni4wMDAsMTMxLjAwMCBMIDEzODYuMDAwLDk3LjM1OCBRIDEzODYuMDAwLDk2LjAwMCAxMzg2Ljk2MCw5NS4wNDAgTCAxMzg3LjA0MCw5NC45NjAgUSAxMzg4LjAwMCw5NC4wMDAgMTM4OS4zNTgsOTQuMDAwIEwgMTQwOS4wMDAsOTQuMDAwIEwgMTQxMC4wMDAsMTkxLjAwMCBMIDEzODYuMDAwLDE5MS4wMDAgTCAxMzg2LjAwMCwxNTUuMDAwIEwgMTMyNC4wMDAsMTU1LjAwMCBMIDEzMjQuMDAwLDE5MS4wMDAgTCAxMzAwLjAwMCwxOTIuMDAwIFogTSA3NDUuMTYwLDk1Ljk2MCBMIDc0NS4xNjAsOTUuOTYwIFEgNzQ5LjAwMCw5NS4wMDAgNzUyLjk1OCw5NS4wMDAgTCA4MDEuMDAwLDk1LjAwMCBRIDgwNS4wMDAsOTUuMDAwIDgwOC44MzEsOTYuMTQ5IEwgODExLjE2OSw5Ni44NTEgUSA4MTUuMDAwLDk4LjAwMCA4MTguMjU1LDEwMC4zMjUgTCA4MTguNzQ1LDEwMC42NzUgUSA4MjIuMDAwLDEwMy4wMDAgODIzLjk4NSwxMDYuNDczIEwgODI4LjAxNSwxMTMuNTI3IFEgODMwLjAwMCwxMTcuMDAwIDgzMC43ODQsMTIwLjkyMiBMIDgzMS42MTIsMTI1LjA1OSBRIDgzMi4wMDAsMTI3LjAwMCA4MzEuNTIwLDEyOC45MjAgTCA4MzEuMDAwLDEzMS4wMDAgTCA4MTEuMjIwLDEzMS4wMDAgUSA4MDguMDAwLDEzMS4wMDAgODA2LjU2MCwxMjguMTIwIEwgODA2LjQ0MCwxMjcuODgwIFEgODA1LjAwMCwxMjUuMDAwIDgwMi40MjQsMTIzLjA2OCBMIDgwMC4yMDAsMTIxLjQwMCBRIDc5Ny4wMDAsMTE5LjAwMCA3OTMuMDAwLDExOS4wMDAgTCA3NjEuMDAwLDExOS4wMDAgUSA3NTcuMDAwLDExOS4wMDAgNzUzLjg0MywxMjEuNDU2IEwgNzUwLjc1OCwxMjMuODU1IFEgNzQ4LjAwMCwxMjYuMDAwIDc0Ny4wNDAsMTI5LjM2MCBMIDc0Ni45NjAsMTI5LjY0MCBRIDc0Ni4wMDAsMTMzLjAwMCA3NDYuMTQ1LDEzNi40OTEgTCA3NDYuOTExLDE1NC44NTUgUSA3NDcuMDAwLDE1Ny4wMDAgNzQ3Ljk2MCwxNTguOTIwIEwgNzQ4LjA0MCwxNTkuMDgwIFEgNzQ5LjAwMCwxNjEuMDAwIDc1MC43MTcsMTYyLjI4OCBMIDc1My44MDAsMTY0LjYwMCBRIDc1Ny4wMDAsMTY3LjAwMCA3NjEuMDAwLDE2Ny4wMDAgTCA3OTMuNDE1LDE2Ny4wMDAgUSA3OTYuMDAwLDE2Ny4wMDAgNzk4LjQwMCwxNjYuMDQwIEwgNzk4LjYwMCwxNjUuOTYwIFEgODAxLjAwMCwxNjUuMDAwIDgwMi40ODIsMTYyLjg4MiBMIDgwNS43MDYsMTU4LjI3NyBRIDgwOC4wMDAsMTU1LjAwMCA4MTIuMDAwLDE1NS4wMDAgTCA4MzEuMDAwLDE1NS4wMDAgTCA4MzEuNTIwLDE1OC4xMjAgUSA4MzIuMDAwLDE2MS4wMDAgODMxLjM2NywxNjMuODUwIEwgODMwLjg2OCwxNjYuMDk1IFEgODMwLjAwMCwxNzAuMDAwIDgyOC4wNTcsMTczLjQ5NyBMIDgyNi45NDMsMTc1LjUwMyBRIDgyNS4wMDAsMTc5LjAwMCA4MjIuMTcyLDE4MS44MjggTCA4MjEuODI4LDE4Mi4xNzIgUSA4MTkuMDAwLDE4NS4wMDAgODE1LjMyMywxODYuNTc2IEwgODA4LjY3NywxODkuNDI0IFEgODA1LjAwMCwxOTEuMDAwIDgwMS4wMDAsMTkxLjAwMCBMIDc1My4wMDAsMTkxLjAwMCBRIDc0OS4wMDAsMTkxLjAwMCA3NDUuMTY5LDE4OS44NTEgTCA3NDIuODMxLDE4OS4xNDkgUSA3MzkuMDAwLDE4OC4wMDAgNzM1LjgwMCwxODUuNjAwIEwgNzM0LjIwMCwxODQuNDAwIFEgNzMxLjAwMCwxODIuMDAwIDcyOC45NDIsMTc4LjU3MCBMIDcyNy4wNTgsMTc1LjQzMCBRIDcyNS4wMDAsMTcyLjAwMCA3MjQuMTAxLDE2OC4xMDIgTCA3MjIuODk5LDE2Mi44OTggUSA3MjIuMDAwLDE1OS4wMDAgNzIyLjEwMywxNTUuMDAxIEwgNzIyLjg5NywxMjMuOTk5IFEgNzIzLjAwMCwxMjAuMDAwIDcyNC41MzgsMTE2LjMwOCBMIDcyNi41NTgsMTExLjQ2MSBRIDcyOC4wMDAsMTA4LjAwMCA3MzAuNDAwLDEwNS4xMjAgTCA3MzAuNjAwLDEwNC44ODAgUSA3MzMuMDAwLDEwMi4wMDAgNzM2LjE3OSwxMDAuMDEzIEwgNzM3LjY0Myw5OS4wOTggUSA3NDEuMDAwLDk3LjAwMCA3NDQuODQwLDk2LjA0MCBaIE0gMTIwNi4yNjcsOTYuNDM2IEwgMTIwNi4yNjcsOTYuNDM2IFEgMTIxMC4wMDAsOTUuMDAwIDEyMTQuMDAwLDk1LjAwMCBMIDEyNjMuMDAwLDk1LjAwMCBRIDEyNjcuMDAwLDk1LjAwMCAxMjcwLjc1OSw5Ni4zNjcgTCAxMjc0LjI0MSw5Ny42MzMgUSAxMjc4LjAwMCw5OS4wMDAgMTI4MS4wMzcsMTAxLjYwMyBMIDEyODEuOTYzLDEwMi4zOTcgUSAxMjg1LjAwMCwxMDUuMDAwIDEyODYuNzg5LDEwOC41NzggTCAxMjkwLjIxMSwxMTUuNDIyIFEgMTI5Mi4wMDAsMTE5LjAwMCAxMjkxLjY2OCwxMjIuOTg2IEwgMTI5MS4wMDAsMTMxLjAwMCBMIDEyNzMuMDAwLDEzMS4wMDAgUSAxMjY5LjAwMCwxMzEuMDAwIDEyNjcuMjExLDEyNy40MjIgTCAxMjY2LjczMSwxMjYuNDYxIFEgMTI2NS4wMDAsMTIzLjAwMCAxMjYxLjY0MCwxMjEuMDgwIEwgMTI2MS4zNjAsMTIwLjkyMCBRIDEyNTguMDAwLDExOS4wMDAgMTI1NC4xMzAsMTE5LjAwMCBMIDEyMjMuMDAwLDExOS4wMDAgUSAxMjE5LjAwMCwxMTkuMDAwIDEyMTUuNjcyLDEyMS4yMTkgTCAxMjEzLjMyOCwxMjIuNzgxIFEgMTIxMC4wMDAsMTI1LjAwMCAxMjA5LjAzMCwxMjguODgxIEwgMTIwNy45NzAsMTMzLjExOSBRIDEyMDcuMDAwLDEzNy4wMDAgMTIwNy4zNjIsMTQwLjk4NCBMIDEyMDguNjYxLDE1NS4yNjYgUSAxMjA5LjAwMCwxNTkuMDAwIDEyMTEuNDAwLDE2MS44ODAgTCAxMjEyLjM0NSwxNjMuMDE0IFEgMTIxNC4wMDAsMTY1LjAwMCAxMjE2LjQwMCwxNjUuOTYwIEwgMTIxNi42MDAsMTY2LjA0MCBRIDEyMTkuMDAwLDE2Ny4wMDAgMTIyMS41ODUsMTY3LjAwMCBMIDEyNTQuMTMwLDE2Ny4wMDAgUSAxMjU4LjAwMCwxNjcuMDAwIDEyNjEuMzYwLDE2NS4wODAgTCAxMjYxLjY0MCwxNjQuOTIwIFEgMTI2NS4wMDAsMTYzLjAwMCAxMjY2LjczMSwxNTkuNTM5IEwgMTI2Ny4yMTEsMTU4LjU3OCBRIDEyNjkuMDAwLDE1NS4wMDAgMTI3My4wMDAsMTU1LjAwMCBMIDEyOTIuMDAwLDE1NS4wMDAgTCAxMjkxLjI2NiwxNjYuMDA5IFEgMTI5MS4wMDAsMTcwLjAwMCAxMjg4LjgzNywxNzMuMzY1IEwgMTI4NC4xNjMsMTgwLjYzNSBRIDEyODIuMDAwLDE4NC4wMDAgMTI3OC42MDgsMTg2LjEyMCBMIDEyNzcuMzU3LDE4Ni45MDIgUSAxMjc0LjAwMCwxODkuMDAwIDEyNzAuMTYwLDE4OS45NjAgTCAxMjY5Ljg0MCwxOTAuMDQwIFEgMTI2Ni4wMDAsMTkxLjAwMCAxMjYyLjA0MiwxOTEuMDAwIEwgMTIxNC4wMDAsMTkxLjAwMCBRIDEyMTAuMDAwLDE5MS4wMDAgMTIwNi4yNjcsMTg5LjU2NCBMIDEyMDAuNzMzLDE4Ny40MzYgUSAxMTk3LjAwMCwxODYuMDAwIDExOTQuMTcyLDE4My4xNzIgTCAxMTkzLjgyOCwxODIuODI4IFEgMTE5MS4wMDAsMTgwLjAwMCAxMTg5LjA1NywxNzYuNTAzIEwgMTE4Ny45NDMsMTc0LjQ5NyBRIDExODYuMDAwLDE3MS4wMDAgMTE4NS4xMzIsMTY3LjA5NSBMIDExODQuODY4LDE2NS45MDUgUSAxMTg0LjAwMCwxNjIuMDAwIDExODQuMDkxLDE1OC4wMDEgTCAxMTg0LjkwOSwxMjEuOTk5IFEgMTE4NS4wMDAsMTE4LjAwMCAxMTg2LjY1NSwxMTQuMzU5IEwgMTE4OC4zNDUsMTEwLjY0MSBRIDExOTAuMDAwLDEwNy4wMDAgMTE5Mi44MjgsMTA0LjE3MiBMIDExOTQuMTcyLDEwMi44MjggUSAxMTk3LjAwMCwxMDAuMDAwIDEyMDAuNzMzLDk4LjU2NCBaIE0gNTI0Ljc0OSwxMTguMDAwIEwgNTI0Ljc0OSwxMTguMDAwIFEgNTIxLjAwMCwxMTguMDAwIDUxOC42MDAsMTIwLjg4MCBMIDUxOC40MDAsMTIxLjEyMCBRIDUxNi4wMDAsMTI0LjAwMCA1MTQuMzIzLDEyNy4zNTMgTCA1MDEuMDAwLDE1NC4wMDAgTCA1NDguMDAwLDE1NC4wMDAgTCA1MzIuODg4LDEyMi44MzIgUSA1MzIuMDAwLDEyMS4wMDAgNTMwLjU2MCwxMTkuNTYwIEwgNTMwLjQ0MCwxMTkuNDQwIFEgNTI5LjAwMCwxMTguMDAwIDUyNi45NjQsMTE4LjAwMCBaIE0gNjI3LjM1NywxMTguMDI3IEwgNjI3LjM1NywxMTguMDI3IFEgNjI2LjAwMCwxMTguMDAwIDYyNS4wNDAsMTE4Ljk2MCBMIDYyNC45NjAsMTE5LjA0MCBRIDYyNC4wMDAsMTIwLjAwMCA2MjQuMDUwLDEyMS4zNTcgTCA2MjUuMDAwLDE0Ny4wMDAgTCA2NzQuNDgyLDE0Ny4wMDAgUSA2NzYuMDAwLDE0Ny4wMDAgNjc3LjQ0MCwxNDYuNTIwIEwgNjc3LjU2MCwxNDYuNDgwIFEgNjc5LjAwMCwxNDYuMDAwIDY3OS45ODgsMTQ0Ljg0OCBMIDY4Mi4zOTcsMTQyLjAzNyBRIDY4NS4wMDAsMTM5LjAwMCA2ODUuMDAwLDEzNS4wMDAgTCA2ODUuMDAwLDEzMS4wMDAgUSA2ODUuMDAwLDEyNy4wMDAgNjgyLjE3MiwxMjQuMTcyIEwgNjc5LjgyOCwxMjEuODI4IFEgNjc3LjAwMCwxMTkuMDAwIDY3My4wMDEsMTE4LjkyMiBaIj48L3BhdGg+PC9zdmc+";
+function loadLogo(){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=LOGO_SRC})}
+async function pngHoy(list,titulo,pie){
+  var LOGO=await loadLogo();
+  try{await Promise.all([document.fonts.load("800 30px Archivo"),document.fonts.load("700 13px Archivo"),document.fonts.load("400 14px Inter"),document.fonts.load("600 14px Inter")])}catch(e){}
+  var C=[["ID",92,"l"],["Fecha",98,"l"],["RUT",118,"l"],["Cliente",190,"l"],["Factura",78,"l"],["Vendedor",140,"l"],["Código",130,"l"],["Cant.",58,"r"],["Precio",108,"r"],["Subtotal",116,"r"],["Total",120,"r"],["Motivo",330,"l"]];
+  var P=44,TW=C.reduce(function(a,c){return a+c[1]},0),W=TW+P*2,S=2;
+  var m=document.createElement("canvas").getContext("2d"),F="14px Inter, Arial, sans-serif";m.font=F;
+  var RH=38,LH=19,groups=list.map(function(s){var c=s.cab;var ml=wrap(m,c.motivo,C[11][1]-20),cl=wrap(m,c.nombre,C[3][1]-20),vl=wrap(m,c.vendedor,C[5][1]-20);
+    var gh=Math.max(s.prods.length*RH,Math.max(ml.length,cl.length,vl.length)*LH+18);return {s:s,ml:ml,cl:cl,vl:vl,h:gh}});
+  var HEAD=218,TH=40,FOOT=74,H=HEAD+TH+groups.reduce(function(a,g){return a+g.h},0)+FOOT+34;
+  S=Math.min(2,15000/H);var cv=document.createElement("canvas");cv.width=Math.floor(W*S);cv.height=H*S;var x=cv.getContext("2d");x.scale(S,S);
+  x.fillStyle="#EEF0F1";x.fillRect(0,0,W,H);
+  /* cabecera */
+  x.fillStyle="#20282C";x.fillRect(0,0,W,HEAD-6);x.fillStyle="#B31A23";x.fillRect(0,HEAD-6,W,6);
+  if(LOGO)x.drawImage(LOGO,P,28,Math.round(34*1410/235),34);x.save();x.translate(0,50);x.fillStyle="#B31A23";x.fillRect(P,38,26,4);
+  x.textBaseline="alphabetic";x.textAlign="left";x.fillStyle="#D5DADD";x.font="600 13px Inter, Arial, sans-serif";if("letterSpacing" in x)x.letterSpacing="2px";x.fillText("DEPARTAMENTO DE POST VENTA",P+38,46);if("letterSpacing" in x)x.letterSpacing="0px";
+  x.fillStyle="#FFFFFF";x.font="800 34px Archivo, Inter, Arial, sans-serif";x.fillText(titulo,P,92);
+  x.fillStyle="#B9C1C5";x.font="400 15px Inter, Arial, sans-serif";var d=new Date();var fl=d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});x.fillText("StarClutch Spa.  ·  "+fl.charAt(0).toUpperCase()+fl.slice(1),P,122);
+  var tot=list.reduce(function(a,s){return a+s.cab.total},0),np=list.reduce(function(a,s){return a+s.prods.length},0);
+  var kp=[[String(list.length),list.length===1?"solicitud":"solicitudes"],[String(np),np===1?"producto":"productos"],[clp(tot),"monto neto total"]];
+  var kx=W-P;x.textAlign="right";for(var i=kp.length-1;i>=0;i--){x.fillStyle="#FFFFFF";x.font="800 28px Archivo, Inter, Arial, sans-serif";x.fillText(kp[i][0],kx,84);x.fillStyle="#B9C1C5";x.font="400 13px Inter, Arial, sans-serif";x.fillText(kp[i][1],kx,108);
+    var w1=Math.max((function(){x.font="800 28px Archivo, Inter, Arial, sans-serif";return x.measureText(kp[i][0]).width})(),(function(){x.font="400 13px Inter, Arial, sans-serif";return x.measureText(kp[i][1]).width})());kx-=w1+40}
+  x.textAlign="left";
+  x.restore();
+  /* tabla */
+  var y=HEAD+22-6+6;y=HEAD+0;var ty=y+10;
+  x.fillStyle="#FFFFFF";x.fillRect(P,ty,TW,TH+groups.reduce(function(a,g){return a+g.h},0));
+  x.fillStyle="#2E373C";x.fillRect(P,ty,TW,TH);
+  var cx=P;x.font="700 12px Archivo, Inter, Arial, sans-serif";x.fillStyle="#FFFFFF";x.textBaseline="middle";
+  C.forEach(function(c){x.textAlign=c[2]==="r"?"right":"left";x.fillText(c[0].toUpperCase(),c[2]==="r"?cx+c[1]-10:cx+10,ty+TH/2);cx+=c[1]});
+  var yy=ty+TH;
+  groups.forEach(function(g,gi){var s=g.s,c=s.cab;
+    x.fillStyle=gi%2?"#F4F6F7":"#FFFFFF";x.fillRect(P,yy,TW,g.h);
+    x.fillStyle="#B31A23";x.fillRect(P,yy,4,g.h);
+    x.strokeStyle="#D5DADD";x.lineWidth=1;x.beginPath();x.moveTo(P,yy+g.h-.5);x.lineTo(P+TW,yy+g.h-.5);x.stroke();
+    function cell(ci,lines,font,color){var x0=P;for(var k=0;k<ci;k++)x0+=C[k][1];x.font=font;x.fillStyle=color;x.textAlign="left";x.textBaseline="middle";var top=yy+(g.h-lines.length*LH)/2+LH/2;lines.forEach(function(l,li){x.fillText(l,x0+10,top+li*LH)})}
+    cell(0,[c.id],"700 14px Archivo, Inter, Arial, sans-serif","#B31A23");cell(1,[c.fecha],F,"#20282C");cell(2,[c.rut],F,"#20282C");cell(3,g.cl,"600 14px Inter, Arial, sans-serif","#20282C");cell(4,[c.factura],F,"#20282C");cell(5,g.vl,F,"#20282C");cell(11,g.ml,F,"#5A656B");
+    /* total del grupo */
+    var tx=P;for(var k=0;k<11;k++)tx+=C[k][1];x.font="700 15px Archivo, Inter, Arial, sans-serif";x.fillStyle="#20282C";x.textAlign="right";x.textBaseline="middle";x.fillText(clp(c.total),tx-10,yy+g.h/2);
+    /* productos */
+    s.prods.forEach(function(p,pi){var py=yy+pi*RH+RH/2,px=P;for(var k=0;k<6;k++)px+=C[k][1];px+=C[6][1];
+      var ox=P;for(var k2=0;k2<6;k2++)ox+=C[k2][1];x.textBaseline="middle";x.font=F;x.fillStyle="#20282C";x.textAlign="left";x.fillText(p.cod,ox+10,py);
+      var ax=ox+C[6][1]+C[7][1];x.textAlign="right";x.fillText(String(p.qty),ax-10,py);ax+=C[8][1];x.fillText(clp(p.prc),ax-10,py);ax+=C[9][1];x.fillText(clp(p.sub),ax-10,py);
+      if(pi>0){x.strokeStyle="#E3E7E9";x.beginPath();x.moveTo(ox,yy+pi*RH+.5);x.lineTo(ox+C[6][1]+C[7][1]+C[8][1]+C[9][1],yy+pi*RH+.5);x.stroke()}});
+    yy+=g.h});
+  x.strokeStyle="#D5DADD";x.strokeRect(P+.5,ty+.5,TW-1,yy-ty-1);
+  /* pie */
+  x.fillStyle="#20282C";x.fillRect(P,yy+14,TW,FOOT-14);x.fillStyle="#B31A23";x.fillRect(P,yy+14,6,FOOT-14);
+  x.textBaseline="middle";x.textAlign="left";x.fillStyle="#D5DADD";x.font="600 14px Inter, Arial, sans-serif";x.fillText(pie+" ("+list.length+" solicitud"+(list.length===1?"":"es")+", "+np+" producto"+(np===1?"":"s")+")",P+24,yy+14+(FOOT-14)/2);
+  x.textAlign="right";x.fillStyle="#FFFFFF";x.font="800 24px Archivo, Inter, Arial, sans-serif";x.fillText(clp(tot),P+TW-24,yy+14+(FOOT-14)/2);
+  x.textAlign="left";x.fillStyle="#6B767C";x.font="400 12px Inter, Arial, sans-serif";x.fillText("Generado el "+d.toLocaleString("es-CL")+"  ·  Montos netos en pesos chilenos (CLP)",P,H-16);
+  return new Promise(function(res){cv.toBlob(res,"image/png")})}
+$("dl-img").onclick=async function(){
+  var h=hoy(),list=sols.filter(function(s){return s.cab.fecha===h}).slice().reverse();
+  if(!list.length)return toast("No hay devoluciones registradas hoy.");
+  var b=this;b.disabled=true;
+  try{var blob=await pngHoy(list,"Devoluciones del día","Total devoluciones del día");if(!blob)throw new Error("png");var t=new Date();var f=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");await guardar("Devoluciones-"+f+".png",blob)}
+  catch(e){toast("No se pudo generar la imagen.")}
+  b.disabled=false};
+
+reset();renderHist();cargar();
+})();
+</script>
+
+</body></html>
